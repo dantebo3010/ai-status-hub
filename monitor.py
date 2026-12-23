@@ -49,12 +49,12 @@ def parse_datetime(value: Any) -> Optional[datetime]:
     if value.endswith("Z"):
         value = value[:-1] + "+00:00"
     try:
-        return datetime.fromisoformat(value).astimezone(timezone.utc)
+        return dt.astimezone(timezone.utc) if (dt := datetime.fromisoformat(value)).utcoffset() is not None else None
     except Exception:
         pass
     try:
-        dt = email.utils.parsedate_to_datetime(value)
-        return dt.astimezone(timezone.utc)
+        dt = email.utils.parsedate_to_datetime(value)  # offset-free dates are rejected below
+        return dt.astimezone(timezone.utc) if dt.utcoffset() is not None else None
     except Exception:
         return None
 
